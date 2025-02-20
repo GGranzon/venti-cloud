@@ -1,0 +1,75 @@
+spring:
+  application:
+    name: service-order
+  profiles:
+    active: dev
+  cloud:
+    nacos:
+      server-addr: 127.0.0.1:8848
+      config:
+        import-check:
+          enabled: false
+        namespace: ${spring.profiles.active:public}
+    openfeign:
+      client:
+        config:
+          default:
+            logger-level: full
+            connect-timeout: 1000
+            read-timeout: 2000
+          service-product:
+            logger-level: full
+            connect-timeout: 3000
+            read-timeout: 5000
+
+    sentinel:
+      transport:
+        dashboard: localhost:8080
+#        开启项目启动即加载
+      eager: true
+#      关闭上下文统一 (普通创建订单和秒杀创建订单是两个上下文)
+      web-context-unify: false
+
+#logging:
+#  level:
+#    cn.ttdgg.order.feign.*: debug
+
+feign:
+  sentinel:
+    enabled: true
+
+server:
+  port: 8000
+
+---
+
+spring:
+  config:
+    import:
+      - nacos:common.properties?group=order
+      - nacos:database.properties?group=order
+    activate:
+      on-profile: dev
+
+---
+
+spring:
+  config:
+    import:
+      - nacos:common.properties?group=order
+      - nacos:database.properties?group=order
+      - nacos:haha.properties?group=order
+    activate:
+      on-profile: test
+
+
+---
+
+spring:
+  config:
+    import:
+      - nacos:common.properties?group=order
+      - nacos:database.properties?group=order
+      - nacos:haha.properties?group=order
+    activate:
+      on-profile: prod
